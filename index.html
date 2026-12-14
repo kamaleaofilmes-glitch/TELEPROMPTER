@@ -1541,6 +1541,20 @@ var PeerClient = /** @class */ (function () {
         clearTimeout(this.rt);
         this.rt = setTimeout(function () { return _this.connect(); }, 2500);
     };
+    // chamado quando a tela do controle volta (desbloqueio): reconecta na hora
+    PeerClient.prototype.wakeUp = function () {
+        if (!this.code || !this.sig)
+            return;
+        var ws = this.sig.ws;
+        if (!ws || ws.readyState > 1) {
+            clearTimeout(this.sig.rt);
+            this.sig.open();
+        }
+        else if (ws.readyState === 1 && !(this.link && this.link.open())) {
+            clearTimeout(this.rt);
+            this.connect();
+        }
+    };
     PeerClient.prototype.send = function (m) { if (this.link)
         this.link.send(m); };
     PeerClient.prototype.setCode = function (code) { this.code = code; if (this.link) {
@@ -2595,6 +2609,40 @@ var Controller = /** @class */ (function () {
             link.on('brand', function (b) { return store.setBrandAll(b); });
         }
         setInterval(function () { return _this.renderStatus(); }, 2000);
+        // mantém a tela do iPhone acesa enquanto o controle estiver aberto
+        var wake = function () { return __awaiter(_this, void 0, void 0, function () {
+            var _a, e_7;
+            var _this = this;
+            return __generator(this, function (_b) {
+                switch (_b.label) {
+                    case 0:
+                        _b.trys.push([0, 3, , 4]);
+                        if (!('wakeLock' in navigator && !this.wl)) return [3 /*break*/, 2];
+                        _a = this;
+                        return [4 /*yield*/, navigator.wakeLock.request('screen')];
+                    case 1:
+                        _a.wl = _b.sent();
+                        this.wl.addEventListener('release', function () { _this.wl = null; });
+                        _b.label = 2;
+                    case 2: return [3 /*break*/, 4];
+                    case 3:
+                        e_7 = _b.sent();
+                        return [3 /*break*/, 4];
+                    case 4: return [2 /*return*/];
+                }
+            });
+        }); };
+        ['click', 'touchend'].forEach(function (ev) { return document.addEventListener(ev, wake, { passive: true }); });
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState !== 'visible')
+                return;
+            wake();
+            if (_this.link.t && _this.link.t.wakeUp)
+                _this.link.t.wakeUp();
+            if (_this.link.hello)
+                _this.link.hello();
+        });
+        wake();
         this.renderBrand();
         this.renderLogos();
         this.renderList();
@@ -3052,7 +3100,7 @@ var Controller = /** @class */ (function () {
         this.reflectSettings(true);
     };
     Controller.prototype.reflectSettings = function (force) {
-        var e_7, _a;
+        var e_8, _a;
         var _b;
         if (!force && Date.now() < this.editUntil)
             return;
@@ -3076,12 +3124,12 @@ var Controller = /** @class */ (function () {
                 _loop_2(sp);
             }
         }
-        catch (e_7_1) { e_7 = { error: e_7_1 }; }
+        catch (e_8_1) { e_8 = { error: e_8_1 }; }
         finally {
             try {
                 if (_d && !_d.done && (_a = _c.return)) _a.call(_c);
             }
-            finally { if (e_7) throw e_7.error; }
+            finally { if (e_8) throw e_8.error; }
         }
     };
     Controller.prototype.renderLogos = function () {
@@ -3089,7 +3137,7 @@ var Controller = /** @class */ (function () {
         var box = $('#cLogoUp');
         box.innerHTML = ['vpa'].map(function (k) { return "\n      <div class=\"logoRow\"><div class=\"lp\">".concat(brandHTML(k, _this.store.brand, 44), "</div>\n        <label class=\"btnlike\">").concat(validImg(_this.store.brand[k]) ? 'Trocar' : DEFAULT_LOGOS[k] ? 'Trocar' : 'Enviar logo', "<input type=\"file\" accept=\"image/*\" hidden data-logo=\"").concat(k, "\"></label>\n        ").concat(validImg(_this.store.brand[k]) ? "<button data-rmlogo=\"".concat(k, "\" class=\"danger\">Remover</button>") : '', "\n      </div>"); }).join('') + "<p class=\"hint\">A logo oficial da V\u00EDdeos para o Agro j\u00E1 vem no app. Para trocar, use PNG com fundo transparente (vers\u00E3o clara, para fundo preto).</p>";
         $$('input[data-logo]', box).forEach(function (inp) { return inp.onchange = function () { return __awaiter(_this, void 0, void 0, function () {
-            var f, src, e_8;
+            var f, src, e_9;
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -3108,7 +3156,7 @@ var Controller = /** @class */ (function () {
                         toast('Logo atualizada');
                         return [3 /*break*/, 5];
                     case 4:
-                        e_8 = _a.sent();
+                        e_9 = _a.sent();
                         toast('Não consegui usar essa imagem');
                         return [3 /*break*/, 5];
                     case 5: return [2 /*return*/];
