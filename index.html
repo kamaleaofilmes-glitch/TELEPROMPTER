@@ -1272,7 +1272,7 @@ var Link = /** @class */ (function () {
         var PC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
         var pc = this.pc = new PC(ICE);
         pc.onicecandidate = function (e) { if (e.candidate)
-            signal.send({ type: 'CANDIDATE', dst: remote, payload: { cid: cid, candidate: { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex } } }); };
+            signal.send({ type: 'CANDIDATE', dst: remote, payload: { candidate: { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex }, type: 'data', connectionId: cid, cid: cid } }); };
         pc.oniceconnectionstatechange = function () { var s = pc.iceConnectionState; if (s === 'failed' || s === 'closed')
             _this.close(); };
         pc.ondatachannel = function (e) { return _this._bind(e.channel); };
@@ -1297,7 +1297,7 @@ var Link = /** @class */ (function () {
                         return [4 /*yield*/, this.pc.setLocalDescription(o)];
                     case 2:
                         _a.sent();
-                        this.signal.send({ type: 'OFFER', dst: this.remote, payload: { cid: this.cid, sdp: { type: o.type, sdp: o.sdp } } });
+                        this.signal.send({ type: 'OFFER', dst: this.remote, payload: { sdp: { sdp: o.sdp, type: o.type }, type: 'data', connectionId: this.cid, label: this.cid, reliable: true, serialization: 'json', cid: this.cid } });
                         return [2 /*return*/];
                 }
             });
@@ -1319,7 +1319,7 @@ var Link = /** @class */ (function () {
                         return [4 /*yield*/, this.pc.setLocalDescription(a)];
                     case 3:
                         _a.sent();
-                        this.signal.send({ type: 'ANSWER', dst: this.remote, payload: { cid: this.cid, sdp: { type: a.type, sdp: a.sdp } } });
+                        this.signal.send({ type: 'ANSWER', dst: this.remote, payload: { sdp: { sdp: a.sdp, type: a.type }, type: 'data', connectionId: this.cid, cid: this.cid } });
                         return [2 /*return*/];
                 }
             });
@@ -1438,6 +1438,8 @@ var PeerHost = /** @class */ (function () {
     PeerHost.prototype._sig = function (m) {
         var _this = this;
         var p = m.payload || {}, src = m.src;
+        if (!p.cid && p.connectionId)
+            p.cid = p.connectionId;
         if (!src || !p.cid)
             return;
         if (m.type === 'OFFER') {
@@ -1479,9 +1481,13 @@ var PeerClient = /** @class */ (function () {
         }
         if (!this.sig) {
             this.sig = new Signal(this.myId, function (m) { return _this._sig(m); }, function (s) {
-                if (s === 'online')
-                    _this.connect();
-                else if (s === 'offline')
+                if (s === 'online') {
+                    if (_this.link && _this.link.open())
+                        _this._st('open');
+                    else
+                        _this.connect();
+                }
+                else if (s === 'offline' && !(_this.link && _this.link.open()))
                     _this._st('nolib');
             });
             this.sig.open();
@@ -1491,8 +1497,14 @@ var PeerClient = /** @class */ (function () {
     };
     PeerClient.prototype.connect = function () {
         var _this = this;
-        if (!this.code || (this.link && !this.link.dead))
+        if (!this.code || (this.link && this.link.open()))
             return;
+        if (this.link && !this.link.dead) {
+            var old = this.link;
+            this.link = null;
+            old.onClose = null;
+            old.close();
+        }
         this._st('connecting');
         var cid = uid();
         var l = this.link = new Link(this.sig, PEER_PREFIX + this.code, cid, function (d) { return _this.onMessage && _this.onMessage(d); }, function () { clearTimeout(_this.wd); _this._st('open'); }, function (lk) { if (_this.link === lk) {
@@ -1509,6 +1521,8 @@ var PeerClient = /** @class */ (function () {
     PeerClient.prototype._sig = function (m) {
         var _this = this;
         var p = m.payload || {};
+        if (!p.cid && p.connectionId)
+            p.cid = p.connectionId;
         if (m.type === 'EXPIRE' || (m.type === 'LEAVE' && m.src === PEER_PREFIX + this.code)) {
             this._st('notfound');
             if (this.link)
