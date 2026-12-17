@@ -458,6 +458,13 @@ button,.btnlike,input[type=text],input[type=search]{border-radius:16px}
 #cStatus span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cPlay{isolation:isolate;font-size:56px;font-weight:300}
 #cPlay::before,#cPlay::after{z-index:-1}
+
+/* contagem regressiva sempre na frente do texto, com fundo escuro */
+#pCount{z-index:40;background:rgba(5,7,8,.96)!important;-webkit-transform:translateZ(0);transform:translateZ(0)}
+#pCount.hidden{display:none!important}
+.monCount{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(5,7,8,.96);color:rgba(var(--accent-rgb),1);font-size:96px;font-weight:900;pointer-events:none;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.monCount.show{display:flex}
+.monTag{z-index:6}
 </style>
 </head>
 <body>
@@ -520,7 +527,7 @@ button,.btnlike,input[type=text],input[type=search]{border-radius:16px}
         <button id="cNextS" title="Próximo roteiro"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M19 5v14"/></svg></button>
       </div>
       <div class="seg viewSeg" id="cView"><button data-view="mon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg> Tela do TP</button><button data-view="list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></svg> Parágrafos</button></div>
-      <div id="cMonWrap"><div id="cMon" class="mon"><div class="monInner"><div class="monText"></div></div><div class="monBand"></div><span class="monTag">PARADO</span></div><p class="monHint">A faixa marca a linha que está sendo lida. Toque numa linha para levá-la até a marca.</p></div>
+      <div id="cMonWrap"><div id="cMon" class="mon"><div class="monInner"><div class="monText"></div></div><div class="monBand"></div><div class="monCount"></div><span class="monTag">PARADO</span></div><p class="monHint">A faixa marca a linha que está sendo lida. Toque numa linha para levá-la até a marca.</p></div>
       <div id="cPreview" class="preview"></div>
       <div class="seekWrap"><input type="range" id="cSeek" min="0" max="1000" value="0" aria-label="Posição no texto"><div class="seekInfo"><span id="cPara">–</span><span id="cRem">–</span></div></div>
       <div class="mainCtl">
@@ -2983,6 +2990,11 @@ var Controller = /** @class */ (function () {
         }
         var tag = $('.monTag', mon);
         tag.innerHTML = st.cd != null ? "CONTAGEM ".concat(st.cd) : st.playing ? '<span class="liveDot"></span>AO VIVO' : 'PARADO';
+        var mc = $('.monCount', mon);
+        if (mc) {
+            mc.textContent = st.cd != null ? String(st.cd) : '';
+            mc.classList.toggle('show', st.cd != null);
+        }
         tag.classList.toggle('live', !!st.playing);
     };
     Controller.prototype.monY = function () {
