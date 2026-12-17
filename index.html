@@ -313,6 +313,151 @@ h4{color:rgba(var(--accent-rgb),1);letter-spacing:.22em;font-weight:700}
 .modal{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .modal .box{background:rgba(16,19,18,.78);border:1px solid var(--gline2);border-radius:24px;-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #cToast{background:rgba(20,24,22,.85);color:#fff;border:1px solid var(--gline2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* =================== REVISÃO 60 · 30 · 10 (assimétrico) ===================
+   60% grafite quase preto (fundo) · 30% superfícies grafite (cartões, botões) · 10% verde da marca (só ação e estado) */
+:root{--c60:#07090a;--c30:#13171a;--c30b:#1a1f23;--c30c:#232a2f;--c30line:rgba(255,255,255,.075);--muted:#8a948f}
+html,body{background:var(--c60)}
+body::before{background:radial-gradient(55vmax 45vmax at 100% 0%,rgba(var(--accent-rgb),.11),transparent 62%),var(--c60)}
+button,.btnlike{background:var(--c30);border:1px solid var(--c30line);-webkit-backdrop-filter:none;backdrop-filter:none}
+button:hover{background:var(--c30b);border-color:rgba(255,255,255,.12)}
+button.primary{background:rgba(var(--accent-rgb),1);border-color:rgba(var(--accent-rgb),1);color:#fff;box-shadow:0 6px 20px rgba(var(--accent-rgb),.22)}
+.card,.sItem,.logoRow,.preview,.mon,.connBox,.seg{background:var(--c30);border:1px solid var(--c30line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+input[type=text],input[type=search],textarea{background:var(--c60);border-color:var(--c30line)}
+h4{color:var(--muted);letter-spacing:.18em;font-weight:600;display:flex;align-items:center;gap:10px}
+h4::before{content:"";width:18px;height:2px;background:rgba(var(--accent-rgb),1);border-radius:2px}
+/* abas e seletores: estado ativo em grafite claro + traço verde (sem fundo verde) */
+#cTabs{gap:4px;padding:10px 14px 4px;border-bottom:1px solid var(--c30line)}
+#cTabs button{background:transparent;border:none;border-radius:10px 10px 0 0;color:var(--muted);flex:0 0 auto;padding:10px 14px;font-weight:600}
+#cTabs button.on{background:transparent;color:#fff;box-shadow:inset 0 -2px 0 rgba(var(--accent-rgb),1)}
+.seg{padding:3px}
+.seg button.on{background:var(--c30c);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.chips button{background:var(--c30);border-color:var(--c30line);color:#d9dfdb}
+.badge{background:rgba(var(--accent-rgb),1)}
+.sItem.on{border-color:var(--c30line);box-shadow:inset 3px 0 0 rgba(var(--accent-rgb),1)}
+.fullBtn.on{background:var(--c30c);color:#fff;box-shadow:inset 3px 0 0 rgba(var(--accent-rgb),1)}
+#cHead{background:rgba(7,9,10,.82);border-bottom:1px solid var(--c30line)}
+.pill{background:var(--c30);border-color:var(--c30line)}
+.notice{background:rgba(240,180,41,.07);border-color:rgba(240,180,41,.28)}
+
+/* --- tela inicial: composição à esquerda, peso embaixo --- */
+#home{display:grid;align-content:space-between;justify-items:stretch;text-align:left;gap:28px;padding:max(28px,4vh) clamp(20px,6vw,72px) max(32px,5vh)}
+#homeBrand .brands{justify-content:flex-start}
+#home .homeTitle{max-width:560px}
+#home h1{font-size:clamp(48px,10vw,96px);line-height:.9;margin-top:18px}
+#home .homeTitle p{font-size:17px;color:var(--muted)}
+.roleBtns{width:100%;max-width:560px}
+.roleBtn{background:var(--c30);box-shadow:none;border-color:var(--c30line);border-radius:20px}
+.roleBtn:first-child{border-color:rgba(var(--accent-rgb),.55);box-shadow:inset 4px 0 0 rgba(var(--accent-rgb),1)}
+.roleBtn i{background:var(--c30c);border:1px solid var(--c30line);box-shadow:none}
+.roleBtn:first-child i{background:rgba(var(--accent-rgb),1);border-color:transparent}
+.modeLine{text-align:left;max-width:560px}
+@media (min-width:900px){
+  #home{grid-template-columns:1.25fr 1fr;grid-template-areas:"brand brand" "title roles" "title mode";column-gap:6vw;align-content:center}
+  #homeBrand{grid-area:brand}#home .homeTitle{grid-area:title;align-self:end}.roleBtns{grid-area:roles;align-self:end;margin-top:8vh}#homeMode{grid-area:mode}
+}
+
+/* --- controle · ao vivo: título à esquerda, play grande deslocado, velocidade com número em destaque --- */
+.nowRow{gap:8px}
+.now{order:-1;text-align:left;padding-right:4px}
+.now small{letter-spacing:.18em}
+#cTitle{font-size:22px;letter-spacing:-.01em}
+.nowRow>button{width:48px;height:48px;border-radius:14px}
+.mainCtl{grid-template-columns:1.35fr 1fr;grid-template-areas:"play back" "play fwd";gap:10px;align-items:stretch}
+#cPlay{grid-area:play;width:auto;height:auto;min-height:170px;border-radius:28px;font-size:56px;box-shadow:0 10px 30px rgba(var(--accent-rgb),.25);border:none}
+#cPlay.on{background:#eef2ef;color:#07110b;box-shadow:none}
+#cPlay .ic{width:58px;height:58px}
+#cBack{grid-area:back}#cFwd{grid-area:fwd}
+.mainCtl .side{height:auto;min-height:80px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 16px;border-radius:20px;text-align:left}
+.mainCtl .side small{font-size:13px;color:#d9dfdb;line-height:1.25}
+.speedCtl{grid-template-columns:1fr 64px 64px;gap:10px;background:var(--c30);border:1px solid var(--c30line);border-radius:20px;padding:10px 10px 10px 18px}
+.speedCtl .spv{order:-1;text-align:left}
+.speedCtl .big{height:56px;background:var(--c30b)}
+.spv b{font-size:44px;font-weight:300}
+.miniRow button{flex:1 1 30%}
+.seekWrap input{accent-color:rgba(var(--accent-rgb),1)}
+
+/* --- telas largas (Mac): coluna principal larga e duas laterais estreitas --- */
+@media (min-width:1000px){
+  #cMain{grid-template-columns:minmax(440px,1.7fr) minmax(300px,1fr) minmax(280px,.85fr);gap:28px;padding:20px 28px 40px}
+  #tab-live{padding-right:28px;border-right:1px solid var(--c30line)}
+}
+
+/* --- teleprompter em espera: texto à esquerda, conexão à direita --- */
+#pIdle{background:radial-gradient(60vmax 50vmax at 100% 100%,rgba(var(--accent-rgb),.10),transparent 60%),var(--c60);text-align:left;align-items:flex-start;justify-content:center;padding:6vh 7vw}
+#pIdle>.brands{justify-content:flex-start}
+#pIdle h2{font-size:clamp(34px,5.4vw,64px);line-height:1}
+#pIdle .row{justify-content:flex-start!important}
+#pIdle .sub{max-width:560px}
+@media (min-aspect-ratio:1/1){
+  #pIdle{display:grid;grid-template-columns:1.35fr 1fr;grid-template-areas:"brand conn" "title conn" "actions conn" "note note";column-gap:5vw;row-gap:3vh;align-content:center}
+  #pIdle>.brands{grid-area:brand}#pIdle>h2{grid-area:title}#pIdleConn{grid-area:conn;align-self:center}#pIdle>.row{grid-area:actions}#pIdle>.sub{grid-area:note}
+}
+.connBox{flex-direction:column;align-items:flex-start;border-radius:22px}
+#pBar{background:rgba(19,23,26,.92);border-color:var(--c30line)}
+#pBar button{background:var(--c30b);border-color:var(--c30line)}
+#pPanel{background:rgba(10,12,13,.96)}
+.modal .box{background:var(--c30);border-color:rgba(255,255,255,.1)}
+
+/* ajustes finos da revisão */
+@media (min-width:1000px){
+  #cMain{grid-template-columns:minmax(440px,1.6fr) minmax(360px,1.1fr) minmax(280px,.8fr)}
+  .sItem{flex-wrap:wrap}.sItem .info{flex-basis:100%}.sItem .acts{width:100%;justify-content:flex-end}.sItem .acts button[data-a=load]{flex:1}
+}
+#pIdleConn .connBox{padding:22px 24px;max-width:100%}
+#pIdleConn .connBox>div{text-align:left!important}
+#pIdleConn .url{font-size:clamp(15px,1.9vw,24px);word-break:normal;overflow-wrap:anywhere}
+#pIdleConn .code{font-size:clamp(40px,5.5vw,72px)}
+
+/* =================== REFERÊNCIAS: cartões arredondados, pílulas, anel de progresso, menu flutuante =================== */
+.card,.sItem,.preview,.mon,.connBox,.speedCtl{border-radius:24px}
+.card,.sItem,.speedCtl,.roleBtn{background:linear-gradient(180deg,#1b2024 0%,#13171a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+button,.btnlike,input[type=text],input[type=search]{border-radius:16px}
+.seg{border-radius:999px;padding:4px}
+.seg button{border-radius:999px;border:none;background:transparent;color:var(--muted)}
+.seg button.on{background:rgba(var(--accent-rgb),1);color:#fff;box-shadow:none;font-weight:700}
+.chips button{border-radius:999px}
+#cStatus{border-radius:999px}
+.nowRow>button{border-radius:50%}
+/* play: círculo com anel de progresso do roteiro (estilo timer) */
+.mainCtl{grid-template-columns:auto 1fr;grid-template-areas:"play back" "play fwd";align-items:center}
+#cPlay,#cPlay.on{position:relative;width:176px;height:176px;min-height:0;padding:0;border-radius:50%;border:none;color:#fff;
+  background:conic-gradient(rgba(var(--accent-rgb),1) calc(var(--prog,0) * 360deg),rgba(255,255,255,.09) 0);box-shadow:none}
+#cPlay::before{content:"";position:absolute;top:12px;right:12px;bottom:12px;left:12px;border-radius:50%;background:#0c0f10}
+#cPlay::after{content:"";position:absolute;top:30px;right:30px;bottom:30px;left:30px;border-radius:50%;background:rgba(var(--accent-rgb),1);box-shadow:0 10px 30px rgba(var(--accent-rgb),.35)}
+#cPlay.on::after{background:#eef2ef;box-shadow:none}
+#cPlay.on{color:#07110b}
+#cPlay .ic{position:relative;z-index:1;width:46px;height:46px}
+.mainCtl .side{min-height:78px;border-radius:22px}
+/* atalhos em blocos com ícone em cima */
+.miniRow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.miniRow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:76px;padding:6px 2px;border-radius:20px;font-size:12px;font-weight:600;background:linear-gradient(180deg,#1b2024,#13171a)}
+.miniRow button .ic{width:22px;height:22px}
+.miniRow button[data-fs]{font-size:20px;font-weight:700}
+.fullBtn{border-radius:999px}
+/* menu inferior flutuante (celular e tablet controle) */
+@media (max-width:999px){
+  #cTabs{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:6px;padding:6px;
+    background:rgba(24,29,32,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+  #cTabs button,#cTabs button.on{display:flex;align-items:center;gap:8px;height:54px;min-width:54px;padding:0 17px;border:none;border-radius:999px;background:transparent;color:var(--muted);box-shadow:none;flex:0 0 auto}
+  #cTabs button span{display:none}
+  #cTabs button.on{background:rgba(var(--accent-rgb),1);color:#fff;padding:0 22px;font-weight:700}
+  #cTabs button.on span{display:inline}
+  #cTabs .ic{width:22px;height:22px}
+  #cMain{padding-bottom:120px}
+  #cToast{bottom:96px}
+}
+
+@media (max-width:999px){
+  #cTabs{width:min(330px,calc(100vw - 28px))}
+  #cTabs button,#cTabs button.on{justify-content:center}
+  #cTabs button.on{flex:1 1 auto}
+}
+#cBrand{flex:none}
+#cStatus{min-width:0;overflow:hidden}
+#cStatus span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cPlay{isolation:isolate;font-size:56px;font-weight:300}
+#cPlay::before,#cPlay::after{z-index:-1}
 </style>
 </head>
 <body>
@@ -320,7 +465,7 @@ h4{color:rgba(var(--accent-rgb),1);letter-spacing:.22em;font-weight:700}
 
 <div id="home" class="view">
   <div id="homeBrand"></div>
-  <div class="homeTitle"><span class="chip">Vídeos para o Agro</span><h1>Tele<span>prompter.</span></h1><p>Qual é a função deste aparelho?</p></div>
+  <div class="homeTitle"><h1>Tele<span>prompter.</span></h1><p>Qual é a função deste aparelho?</p></div>
   <div class="roleBtns">
     <button class="roleBtn" data-role="prompter"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18h2"/></svg></i><div><b>Teleprompter</b><span>Tablet que fica na câmera e mostra o texto</span></div><em>01</em></button>
     <button class="roleBtn" data-role="ctrl"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="2"/><path d="M10 13.5h4M10 16.5h4"/></svg></i><div><b>Controle</b><span>iPhone, outro tablet ou MacBook</span></div><em>02</em></button>
@@ -365,7 +510,7 @@ h4{color:rgba(var(--accent-rgb),1);letter-spacing:.22em;font-weight:700}
     <label for="cCodeIn">Código do teleprompter (aparece na tela do tablet)</label>
     <div class="row"><input id="cCodeIn" type="text" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="EX.: K7P2QX"><button id="cCodeGo" class="primary">Conectar</button></div>
   </div>
-  <nav id="cTabs"><button data-tab="live">Ao vivo</button><button data-tab="lib">Roteiros</button><button data-tab="set">Ajustes</button></nav>
+  <nav id="cTabs"><button data-tab="live" aria-label="Ao vivo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><span>Ao vivo</span></button><button data-tab="lib" aria-label="Roteiros"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Roteiros</span></button><button data-tab="set" aria-label="Ajustes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
   <main id="cMain">
     <section id="tab-live" class="tab">
       <div id="cNoTP" class="notice hidden"></div>
@@ -2982,6 +3127,7 @@ var Controller = /** @class */ (function () {
         fb.innerHTML = ic('full') + ' ' + (!on ? 'Tela cheia no TP' : st.fs ? 'Tela cheia: LIGADA (toque para sair)' : st.fsOk === false ? 'Tela cheia indisponível neste aparelho' : st.fsWant ? 'Tela cheia: aguardando um toque no tablet' : 'Tela cheia: DESLIGADA (toque para ligar)');
         if (!this.seeking || Date.now() - this.seeking > 1500)
             $('#cSeek').value = on ? Math.round((st.pos || 0) * 1000) : 0;
+        $('#cPlay').style.setProperty('--prog', String(on ? Math.max(0, Math.min(1, st.pos || 0)) : 0));
         $('#cPara').textContent = on && st.paras ? "Par\u00E1grafo ".concat(st.para + 1, " de ").concat(st.paras) : '–';
         $('#cRem').textContent = on && st.id ? "".concat(fmtTime(st.rem), " restantes nesta velocidade") : '–';
         $$('#tab-live button').forEach(function (b) { b.disabled = !on; });
